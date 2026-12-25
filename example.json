@@ -1,0 +1,9 @@
+{
+  "topology_id": "sample_report",
+  "steps": [
+    {"id": "read_sample", "label": "Read the sample totals", "next": ["summarize", "flag_gap"]},
+    {"id": "summarize", "label": "Draft a summary", "next": ["review"]},
+    {"id": "flag_gap", "label": "Describe missing totals", "next": ["review"]},
+    {"id": "review", "label": "Request human review", "next": []}
+  ]
+}
