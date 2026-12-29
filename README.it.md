@@ -1,6 +1,20 @@
-# TL-Agent · Progettare un flusso di lavoro offline
+# TL-Agent · Bozze e ricevute degli incarichi
 
 [English](README.md) · [Русский](README.ru.md)
+
+Controlla la bozza offline con `tl_agent.py`. La tua applicazione esegue le azioni. Registra gli esiti osservati con `agent_run.py`.
+
+[Scarica R17.4](https://timelayer-os.com/downloads/TL-Agent.zip) · [Trasferire la memoria](https://timelayer-os.com/it/docs/second-brain/#portable) · [Ricevute degli incarichi](R17.it.md)
+
+## Due modi per portare con te il lavoro
+
+**Per chi verifica** · Segui la [guida all’incarico](R17.it.md). Scegli una ricevuta per l’intero incarico o una per ogni passaggio. Quando `export_ready=true`, esporta lo ZIP dell’incarico. Per impostazione predefinita contiene le registrazioni. Controllale prima di condividerlo.
+
+**Per uso personale** · [Salva una copia privata](#portable). Include la wiki, le revisioni delle pagine, il registro, le ricevute e gli ID delle richieste in sospeso. Usa uno spazio cifrato su chiavetta USB o nel cloud. Lo ZIP è in chiaro.
+
+**Se perdi la risposta** · Conserva l’ID originale. Per una richiesta già inviata tramite il registro dell’incarico, usa `python3 -ISB agent_run.py --home "$DIR" sync` senza `--issue`. Per un singolo evento in stato pending, usa `python3 -ISB second_brain.py --home "$DIR" sync ID` senza indicare il saldo. Non ripetere l’azione per recuperare una ricevuta.
+
+## Creare un flusso di lavoro offline
 
 Con TL-Agent puoi preparare una bozza JSON da sottoporre a revisione. Nel piano di esempio, chi legge i totali può scegliere fra riassumerli e segnalare dati mancanti. Entrambi i percorsi finiscono con una revisione umana.
 
@@ -50,6 +64,8 @@ Per un nuovo evento in `second_brain.py` scegli una sola opzione. `--free` usa s
 ## Licenza
 
 Copyright 2026 TimeLayer. [Apache License 2.0](LICENSE).
+
+<a id="portable"></a>
 
 ## Porta il progetto con te
 

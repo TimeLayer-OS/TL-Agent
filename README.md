@@ -1,6 +1,20 @@
-# TL-Agent · Offline workflow builder
+# TL-Agent · Workflow drafts and task receipts
 
 [Русский](README.ru.md) · [Italiano](README.it.md)
+
+Use `tl_agent.py` to review an offline draft. Use `agent_run.py` to record observed results. Your application still performs the actions.
+
+[Download R17.4](https://timelayer-os.com/downloads/TL-Agent.zip) · [Snapshot guide](https://timelayer-os.com/docs/second-brain/#portable) · [Task receipts](R17.en.md)
+
+## Two ways to take your work with you
+
+**For a reviewer** · Follow the [task guide](R17.en.md). Choose one receipt for the task or one per step. When `export_ready=true`, export the task ZIP. It includes records by default. Review them before sharing.
+
+**For your own use** · [Save a private snapshot](#portable). It carries the wiki, page versions, journal, receipt files and pending IDs. Use encrypted storage for USB or cloud copies. The ZIP itself is unencrypted.
+
+**After a lost response** · Keep the original ID. For an already submitted task request, use `python3 -ISB agent_run.py --home "$DIR" sync` without `--issue`. For a pending single event, use `python3 -ISB second_brain.py --home "$DIR" sync ID` without a balance option. Never repeat the original action to recover proof.
+
+## Offline workflow builder
 
 Turn an ordered list of steps into a JSON draft for design review. The sample
 models a report with two possible paths. Both end at human review. The builder
@@ -37,7 +51,7 @@ Edit a copy of [example.json](example.json). Use UTF-8 and keep the field names.
   Every step must be reachable from the entry. Branches and merges are supported.
 
 Inspection checks consistency. Authorship is outside its scope.
-The tool never runs steps or issues receipts. Execution stays at `STOP` even
+The draft builder `tl_agent.py` never runs steps or issues receipts. Execution stays at `STOP` even
 after receipt verification. Exit 0 means the requested checks succeeded.
 Invalid data or an existing output file returns 1.
 
@@ -98,6 +112,8 @@ For one new event in `second_brain.py`, choose a single balance option. `--free`
 Adapted from the topology and policy types in TL-Agent 0.2.0 and its Python bundle
 validator. This edition adds an offline builder, a self-contained draft format and
 a synthetic example. Copyright 2026 TimeLayer. [Apache License 2.0](LICENSE).
+
+<a id="portable"></a>
 
 ## Take a project with you
 
