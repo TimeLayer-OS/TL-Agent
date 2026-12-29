@@ -1,6 +1,6 @@
 # TL-Agent · Offline workflow builder
 
-[Русский](README.ru.md)
+[Русский](README.ru.md) · [Italiano](README.it.md)
 
 Turn an ordered list of steps into a JSON draft for design review. The sample
 models a report with two possible paths. Both end at human review. The builder
@@ -8,16 +8,14 @@ lists the paths and leaves the choice to the reviewer.
 
 ## Try it
 
-Use Python 3.9 or later from the directory containing [tl_agent.py](tl_agent.py).
-The script uses the standard library and runs offline. No install or account is required.
+Use **Python 3.9+** for [tl_agent.py](tl_agent.py). Run the commands offline from the directory containing the script and [example.json](example.json). The standard library is sufficient. Choose an output name that does not exist.
 
 ```sh
 python3 tl_agent.py build example.json draft.json
 python3 tl_agent.py inspect draft.json
 ```
 
-The first command creates a new file. Pick a fresh output name for each build.
-The second command checks the draft for internal consistency and prints the route.
+`build` creates `draft.json`. `inspect` checks the draft for internal consistency and prints the route.
 
 ```text
 sample_report | 4 steps | 4 edges
@@ -55,8 +53,7 @@ python3 "${TL_AGENT:?}/tl_agent.py" status receiver.db "${REQUEST_ID:?}" "${EXPE
 
 The command reads the `receipts` and `reports` tables and prints JSON.
 Exit codes are 0 for `APPLIED`, 3 for `DECLINED` and 4 for `UNKNOWN`.
-Avoid automatic retries when the outcome is unknown. The output always
-has `receipt` set to `UNCONFIRMED` and `retry` set to `false`.
+For `UNKNOWN`, only read status using the original request ID and saved SHA-256. Never repeat the action or invent a new ID. The JSON always reports `receipt` as `UNCONFIRMED` and `retry` as `false`.
 
 ## Optional receipt verification
 
@@ -80,8 +77,42 @@ the exact bytes of `draft.json`. Even line endings affect SHA-256.
 Success requires exit 0 and the single line `TL_NETWORK_VERIFIED` on verifier
 stdout. The Python script reports receipt success on stderr.
 
+## R17 task journal
+
+[One ZIP for an agent task](R17.en.md) · [Одно поручение агента в одном ZIP](R17.ru.md) · [Un solo ZIP per l’incarico di un agente](R17.it.md)
+
+**R17.4** · Use `agent_run.py` with Python 3.10+. For `start`, set `--home` to a new path outside the code. Leave the last directory for `start` to create. Keep that path and mode throughout.
+
+- With `--mode run --count 2`, record both events locally. One receipt covers the pair after the final event. In `steps`, wait for verification before the next action.
+- `plan`, `start`, `record` and `status` use no quota. For a new task, select `--quota free`, `--quota paid` or `--quota free_then_paid` in both `agent_run.py plan` and `agent_run.py start`. To request a receipt explicitly, use the matching `sync --issue free`, `sync --issue paid` or `sync --issue free_then_paid`. The maximum is one receipt for the whole task in `run` or one per step in `steps`.
+- With explicit approval, `free_then_paid` uses Free first. It can draw on your existing paid balance only when confirmed operations have exhausted the daily or monthly Free allowance. No automatic purchase or top-up. A 429 response, lost connection or pending request alone never authorises paid issuance.
+- Unknown outcome? Only read the status by the original ID. Never repeat the action. For an already submitted request, use `sync` without `--issue` in the same `--home`. Halt at `STOP`.
+- Run `python3 -ISB agent_run.py --home "$DIR" status --report` using the original journal path. The `requests` list gives the receipt request ID (`request_id`) and SHA-256 (`action_hex`) for each step or the closed task. Use these for reconciliation. The task ID (`run_id`) identifies the whole journal.
+
+### Single events in Second Brain
+
+For one new event in `second_brain.py`, choose a single balance option. `--free` uses Free only. `--paid` spends from the purchased balance only. To allow Free first with paid fallback, use `record --receipt --free-then-paid` with the event on stdin **or** `sync ID --free-then-paid` for an existing `local` event with a known outcome. Replace `ID` with the event ID from `history`. Each event can use at most one receipt. If a response is lost, check `history`. For `pending`, use only `sync ID` in the original project without any balance option.
+
 ## Source and license
 
 Adapted from the topology and policy types in TL-Agent 0.2.0 and its Python bundle
 validator. This edition adds an offline builder, a self-contained draft format and
 a synthetic example. Copyright 2026 TimeLayer. [Apache License 2.0](LICENSE).
+
+## Take a project with you
+
+Keep a separate working directory for each shop, employee, or agent. Save a private snapshot with all events, page revisions, receipt files and pending IDs. Set HOME_DIR to the existing journal directory or the entire TL-Agent run.
+
+Use Python 3.10+ from the extracted client directory. Use the original run folder, not its brain subfolder. Replace NEW_HOME and SHA256 below. Optional `--agent NAME` stops the export if any event belongs to a different agent. It does not filter notes or redact their text. The snapshot includes the project database and may contain private content. External attachments and account settings are not copied. The verifier checks receipt bindings. The original archive hash also covers unsigned notes and the snapshot boundary. Use trusted copies only. Never sync a live SQLite directory via cloud storage.
+
+```sh
+python3 -ISB portable.py save "HOME_DIR" Brain.zip --lang en
+```
+
+Keep the printed SHA-256 separately. Carry the closed ZIP on a USB drive or store a private encrypted copy in the cloud. The ZIP itself is not encrypted. Unzip locally, open index.html and select English, Italian or Russian. Open verify.html and choose audit.json to check all receipts offline. For an independent check use portable-viewer.html from a separate trusted download.
+
+Restore into a new local directory using the saved digest. Continue from one current copy. No API key is needed to read the snapshot.
+
+```sh
+python3 -ISB portable.py restore Brain.zip "NEW_HOME" --sha256 SHA256
+```
