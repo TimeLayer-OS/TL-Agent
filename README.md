@@ -4,7 +4,7 @@
 
 Use `tl_agent.py` to review an offline draft. Use `agent_run.py` to record observed results. Your application still performs the actions.
 
-[Download R17.5](https://timelayer-os.com/downloads/TL-Agent.zip) · [Snapshot guide](https://timelayer-os.com/docs/second-brain/#portable) · [Task receipts](R17.en.md)
+[Download R17.6](https://timelayer-os.com/downloads/TL-Agent.zip) · [Snapshot guide](https://timelayer-os.com/docs/second-brain/#portable) · [Task receipts](R17.en.md)
 
 ## Two ways to take your work with you
 
@@ -95,12 +95,14 @@ stdout. The Python script reports receipt success on stderr.
 
 [One ZIP for an agent task](R17.en.md) · [Одно поручение агента в одном ZIP](R17.ru.md) · [Un solo ZIP per l’incarico di un agente](R17.it.md)
 
-**R17.5** · Use `agent_run.py` with Python 3.10+. For `start`, set `--home` to a new path outside the code. Leave the last directory for `start` to create. Keep that path and mode throughout.
+**R17.6** · Use `agent_run.py` with Python 3.10+. For `start`, set `--home` to a new path outside the code. Leave the last directory for `start` to create. Keep that path and mode throughout.
 
 - With `--mode run --count 2`, record both events locally. One receipt covers the pair after the final event. In `steps`, wait for verification before the next action.
 - `plan`, `start`, `record` and `status` use no quota. For a new task, select `--quota free`, `--quota paid` or `--quota free_then_paid` in both `agent_run.py plan` and `agent_run.py start`. To request a receipt explicitly, use the matching `sync --issue free`, `sync --issue paid` or `sync --issue free_then_paid`. The maximum is one receipt for the whole task in `run` or one per step in `steps`.
 - With explicit approval, `free_then_paid` uses Free first. It can draw on your existing paid balance only when confirmed operations have exhausted the daily or monthly Free allowance. No automatic purchase or top-up. A 429 response, lost connection or pending request alone never authorises paid issuance.
 - Unknown outcome? Only read the status by the original ID. Never repeat the action. For an already submitted request, use `sync` without `--issue` in the same `--home`. Halt at `STOP`.
+- If the first receipt response is lost, run `sync` without `--issue` in the same `--home`. It checks the original request ID without issuing another receipt, even if later steps have not yet been submitted. Once the first result is confirmed, only an explicit `sync --issue` with the original quota can submit those steps.
+- In saved and restored copies, the system summary follows the page language. Your entries stay in their original language.
 - Run `python3 -ISB agent_run.py --home "$DIR" status --report` using the original journal path. The `requests` list gives the receipt request ID (`request_id`) and SHA-256 (`action_hex`) for each step or the closed task. Use these for reconciliation. The task ID (`run_id`) identifies the whole journal.
 
 ### Single events in Second Brain
